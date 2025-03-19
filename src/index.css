@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-white dark:bg-secondary-900 text-secondary-800 dark:text-white font-sans;
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg;
+  }
+  
+  .btn-secondary {
+    @apply bg-white dark:bg-secondary-800 hover:bg-gray-50 dark:hover:bg-secondary-700 text-primary-600 dark:text-primary-400 font-semibold py-3 px-6 rounded-lg border border-primary-200 dark:border-primary-700 transition-all duration-200 shadow-sm hover:shadow-md;
+  }
+  
+  .section {
+    @apply py-16 md:py-24;
+  }
+  
+  .container-custom {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  
+  .heading-xl {
+    @apply text-4xl md:text-5xl lg:text-6xl font-bold font-display;
+  }
+  
+  .heading-lg {
+    @apply text-3xl md:text-4xl font-bold font-display;
+  }
+  
+  .heading-md {
+    @apply text-2xl md:text-3xl font-bold font-display;
+  }
+  
+  .card {
+    @apply bg-white dark:bg-secondary-800 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 p-6;
+  }
+}
+
+.spinner {
+  width: 56px;
+  height: 56px;
+  border: 11.2px #474bff double;
+  border-left-style: solid;
+  border-radius: 50%;
+  animation: spinner-aib1d7 0.75s infinite linear;
+}
+
+@keyframes spinner-aib1d7 {
+  to {
+     transform: rotate(360deg);
+  }
+}
