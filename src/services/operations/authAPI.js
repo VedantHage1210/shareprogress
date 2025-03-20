@@ -103,7 +103,7 @@ export function login(
             localStorage.setItem("token", JSON.stringify(response.data.token));
             toast.success('Login Successfully!');
 
-            navigate('/');
+            navigate('/dashboard');
         } catch(error) {
             console.log('LOGIN API ERROR: ', error);
             toast.error('LOGIN FAILED');
