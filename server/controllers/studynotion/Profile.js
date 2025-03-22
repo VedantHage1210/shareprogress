@@ -1,6 +1,6 @@
 const Profile = require('../models/Profile');
-const User = require('../models/User');
-const {uploadFileToCloudinary}  = require('../utils/cloudinaryUploader')
+const User = require('../../models/User');
+const {uploadFileToCloudinary}  = require('../../utils/cloudinaryUploader')
 
 // update Profile
 exports.updateProfile = async (req, res) => {

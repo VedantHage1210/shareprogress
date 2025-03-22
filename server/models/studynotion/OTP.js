@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
-const sendMail = require('../utils/mailSender');
-const emailTemplate = require("../mail/templates/emailVerificationTemplate");
+const sendMail = require('../../utils/mailSender');
+const emailTemplate = require("../../mail/templates/emailVerificationTemplate");
 
 const OTPSchema = new mongoose.Schema({
     email: {

@@ -1,40 +1,66 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FiCheck, FiTrash2, FiPlus, FiX } from 'react-icons/fi';
+import { useDispatch, useSelector } from 'react-redux';
+import { setTasks, addTask, updateTask, deleteTask } from '../../../redux/Slices/taskSlice';
+import { createTaskApi, deleteTaskApi, fetchAllTasks, updateTaskApi } from '../../../services/operations/taskApi';
+import { toast } from 'react-toastify';
 
 const Tasks = () => {
-  const [tasks, setTasks] = useState([
-    { id: 1, title: 'Complete project proposal', completed: false, priority: 'high' },
-    { id: 2, title: 'Review team presentations', completed: true, priority: 'medium' },
-    { id: 3, title: 'Update documentation', completed: false, priority: 'low' },
-    { id: 4, title: 'Schedule team meeting', completed: false, priority: 'medium' },
-  ]);
+  const dispatch = useDispatch();
+  const { token } = useSelector(state => state.auth);
+  const { tasks } = useSelector(state => state.task);
+  console.log('Tasks: ', tasks);
 
   const [showAddTask, setShowAddTask] = useState(false);
   const [newTask, setNewTask] = useState({ title: '', priority: 'medium' });
   const [filter, setFilter] = useState('all');
 
-  const toggleTask = (taskId) => {
-    setTasks(tasks.map(task => 
-      task.id === taskId ? { ...task, completed: !task.completed } : task
-    ));
+  useEffect(() => {
+    const loadTasks = async () => {
+      const tasksRes = await fetchAllTasks(token);
+      if(!tasksRes) {
+        return toast.error('Token Expired!');
+      }
+      dispatch(setTasks(tasksRes));
+    };
+    loadTasks();
+  }, []);
+
+  const toggleTask = async (taskId) => {
+    const task = tasks.find(task => task._id === taskId);
+    if(!task) return toast.error('Task Not Found!');
+    const data = {
+      completed: !task.completed,
+    }
+    const updatedTask = await updateTaskApi(token, taskId, data);
+    if(!updatedTask) {
+      return toast.error("Can't Update Task!");
+    }
+    dispatch(updateTask(updatedTask));
   };
 
-  const deleteTask = (taskId) => {
-    setTasks(tasks.filter(task => task.id !== taskId));
+  const deleteTaskFromList = async (taskId) => {
+    const task = await deleteTaskApi(token, taskId);
+    console.log('Deleted Task: ', task);
+    if(!task){
+      return toast.error("Can't Delete Task");
+    }
+    toast.error('Task Deleted!');
+    dispatch(deleteTask(taskId));
   };
 
-  const addTask = (e) => {
+  const addTaskToTaskList = async (e) => {
     e.preventDefault();
     if (newTask.title.trim()) {
-      setTasks([
-        ...tasks,
-        {
-          id: Date.now(),
-          title: newTask.title,
-          completed: false,
-          priority: newTask.priority
-        }
-      ]);
+      const addedTask = await createTaskApi(token, {
+        title: newTask.title,
+        completed: false,
+        priority: newTask.priority
+      });
+      console.log('Added Task: ', addedTask);
+
+      dispatch(addTask(addedTask));
+
       setNewTask({ title: '', priority: 'medium' });
       setShowAddTask(false);
     }
@@ -53,11 +79,14 @@ const Tasks = () => {
     }
   };
 
-  const filteredTasks = tasks.filter(task => {
-    if (filter === 'completed') return task.completed;
-    if (filter === 'active') return !task.completed;
-    return true;
-  });
+
+  const filteredTasks = useMemo(() => {
+    return tasks.filter(task => {
+      if (filter === 'completed') return task.completed;
+      if (filter === 'active') return !task.completed;
+      return true;
+    });
+  }, [tasks, filter]);
 
   return (
     <div className="space-y-8">
@@ -76,17 +105,16 @@ const Tasks = () => {
                 <button
                   key={filterOption}
                   onClick={() => setFilter(filterOption)}
-                  className={`px-4 py-2 text-sm font-medium capitalize ${
-                    filter === filterOption
+                  className={`px-4 py-2 text-sm font-medium capitalize ${filter === filterOption
                       ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400'
                       : 'text-secondary-600 dark:text-secondary-400 hover:bg-gray-50 dark:hover:bg-secondary-700'
-                  }`}
+                    }`}
                 >
                   {filterOption}
                 </button>
               ))}
             </div>
-            <button 
+            <button
               className="btn-primary flex items-center"
               onClick={() => setShowAddTask(true)}
             >
@@ -102,14 +130,14 @@ const Tasks = () => {
         <div className="bg-white dark:bg-secondary-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">New Task</h3>
-            <button 
+            <button
               onClick={() => setShowAddTask(false)}
               className="text-secondary-500 hover:text-secondary-700 dark:text-secondary-400 dark:hover:text-secondary-200"
             >
               <FiX className="h-5 w-5" />
             </button>
           </div>
-          <form onSubmit={addTask} className="space-y-4">
+          <form onSubmit={addTaskToTaskList} className="space-y-4">
             <div>
               <input
                 type="text"
@@ -146,27 +174,24 @@ const Tasks = () => {
         <div className="space-y-4">
           {filteredTasks.map(task => (
             <div
-              key={task.id}
-              className={`flex items-center justify-between p-4 rounded-lg border ${
-                task.completed
+              key={task._id}
+              className={`flex items-center justify-between p-4 rounded-lg border ${task.completed
                   ? 'bg-gray-50 dark:bg-secondary-700/50 border-gray-200 dark:border-secondary-600'
                   : 'bg-white dark:bg-secondary-700 border-gray-200 dark:border-secondary-600'
-              }`}
+                }`}
             >
               <div className="flex items-center space-x-4">
                 <button
-                  onClick={() => toggleTask(task.id)}
-                  className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                    task.completed
+                  onClick={() => toggleTask(task._id)}
+                  className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${task.completed
                       ? 'bg-primary-500 border-primary-500'
                       : 'border-gray-300 dark:border-secondary-500'
-                  }`}
+                    }`}
                 >
                   {task.completed && <FiCheck className="h-4 w-4 text-white" />}
                 </button>
-                <span className={`text-secondary-900 dark:text-white ${
-                  task.completed ? 'line-through text-secondary-500 dark:text-secondary-400' : ''
-                }`}>
+                <span className={`text-secondary-900 dark:text-white ${task.completed ? 'line-through text-secondary-500 dark:text-secondary-400' : ''
+                  }`}>
                   {task.title}
                 </span>
                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(task.priority)}`}>
@@ -174,7 +199,7 @@ const Tasks = () => {
                 </span>
               </div>
               <button
-                onClick={() => deleteTask(task.id)}
+                onClick={() => deleteTaskFromList(task._id)}
                 className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
               >
                 <FiTrash2 className="h-5 w-5" />

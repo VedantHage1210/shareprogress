@@ -1,7 +1,7 @@
 const Course = require('../models/Course');
 const Category = require('../models/Category');
-const User = require('../models/User');
-const { uploadFileToCloudinary } = require('../utils/cloudinaryUploader');
+const User = require('../../models/User');
+const { uploadFileToCloudinary } = require('../../utils/cloudinaryUploader');
  
 // create course handler function 
 exports.createCourse = async (req, res) => {

@@ -1,7 +1,7 @@
 // This Handler is basically to handle 4 things 1)send otp 2)signin 3)login 4)update password
 const User = require('../models/User');
-const Profile = require('../models/Profile');
-const OTP = require('../models/OTP');
+const OTP = require('../models/studynotion/OTP');
+const Profile = require('../models/studynotion/Profile');
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');

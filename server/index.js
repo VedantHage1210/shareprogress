@@ -3,10 +3,8 @@ const { connectDB } = require('./config/database');
 const cookieparser = require('cookie-parser');
 const { cloudinaryConnect } = require('./config/cloudinary');
 const fileupload = require('express-fileupload');
-
-const userRoutes = require('./routes/User');
-const profileRoutes = require('./routes/ProfileRoutes');
-const courseRotues = require('./routes/Course');
+const authRoutes = require('./routes/authRoutes');
+const goalRoutes = require('./routes/goalRoutes');
 
 const cors = require('cors');
 
@@ -37,9 +35,20 @@ connectDB();
 cloudinaryConnect();
 
 // rotues
-app.use('/api/v1/auth', userRoutes);
-app.use('/api/v1/course', courseRotues);
-app.use('/api/v1/profile', profileRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/tasks', require('./routes/tasksRoutes'));
+app.use('/api/goals', require('./routes/goalRoutes'));
+// app.use('/api/focus', require('./routes/focusRoutes'));
+// app.use('/api/analytics', require('./routes/analyticsRoutes'));
+// app.use('/api/calendar', require('./routes/calendarRoutes'));
+// app.use('/api/overview', require('./routes/overviewRoutes'));
+
+app.get('/', (req, res) => {
+    return res.json({
+        success: true,
+        message: "Your Server is running up...",
+    });
+})
 
 
 app.listen(PORT, () => {

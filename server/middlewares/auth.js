@@ -6,11 +6,12 @@ const User = require('../models/User')
 exports.isAuth = async (req, res, next) => {
     try {
         // fetching token from cookies
+        console.log('Request header: ', req.header("Authorization"));
         const token = req.cookies.token || req.body.token || req.header("Authorization").replace("Bearer ", "");
-
+        
         // in case there is no token
         if (!token) {
-            return res.status(400).json({
+            return res.status(401).json({
                 success: false,
                 message: 'Token Required!',
             })
@@ -20,7 +21,13 @@ exports.isAuth = async (req, res, next) => {
         try {
             const decode = jwt.verify(token, process.env.JWT_SECRET);
             console.log('Decoded Token: ', decode);
-            req.user = decode;
+            req.user = await User.findById(decode.id).select('-password');
+            if(!req.user) {
+                return res.status(401).json({
+                    success: false,
+                    message: 'User Not Found!'
+                });
+            }
         } catch (err) {
             return res.status(400).json({
                 success: false,
@@ -28,10 +35,11 @@ exports.isAuth = async (req, res, next) => {
             })
         }
         next();
-    } catch {
+    } catch(err) {
         return res.status(500).json({
             success: false,
-            message: 'Error While Verifying User In isAuth Middleware!'
+            message: 'Error While Verifying User In isAuth Middleware!',
+            error: err.message
         })
     }
 }

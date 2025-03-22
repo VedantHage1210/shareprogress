@@ -21,14 +21,9 @@ const userSchema = new mongoose.Schema({
         require: true,
         trim: true,
     },
-    // confirmPassword: {
-    //     type: String, 
-    //     require: true,
-    //     trim: true,
-    // },
     accountType: {
         type: String,
-        enum: ['Student', 'Instructor', 'Admin'],
+        enum: ['User', 'Admin'],
         require: true,
     },
     active: {
@@ -44,13 +39,6 @@ const userSchema = new mongoose.Schema({
         require: true,
         ref: 'Profile'
     },
-    courses: [
-        {
-            type: mongoose.Schema.Types.ObjectId,
-            require: true,
-            ref: 'Course',
-        }
-    ],
     image: {
         type: String,
         require: true,
@@ -60,13 +48,7 @@ const userSchema = new mongoose.Schema({
     },
     resetPasswordExpires: {
         type: Date,
-    },
-    courseProgress: [
-        {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'CourseProgress',
-        }
-    ]
+    }
 },
     { timestamps: true }
 );

@@ -1,6 +1,6 @@
 const Section = require('../models/Section');
 const SubSection = require('../models/SubSection');
-const { uploadFileToCloudinary } = require('../utils/cloudinaryUploader');
+const { uploadFileToCloudinary } = require('../../utils/cloudinaryUploader');
 
 // create sub section 
 exports.createSubSection = async (req, res) => {

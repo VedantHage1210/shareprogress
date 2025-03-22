@@ -87,7 +87,7 @@ export function login(
     return async (dispatch) => {
         const toastId = toast.loading("Loading...");
         dispatch(setLoading(true));
-        try{
+        try{ 
             const response = await apiConnector("POST", authEndpoints.LOGIN_API, {
                 email, 
                 password

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FiCheck, FiTrash2, FiPlus, FiX } from 'react-icons/fi';
-
+ 
 const TaskList = ({ showAddTask, setShowAddTask }) => {
   const [tasks, setTasks] = useState([
     { id: 1, title: 'Complete project proposal', completed: false, priority: 'high' },
