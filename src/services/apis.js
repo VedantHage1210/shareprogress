@@ -13,3 +13,6 @@ export const authEndpoints = {
 export const taskEndpoints = {
     TASKS_BASE_URL: BASE_URL + "/tasks"
 }
+export const goalEndpoints = {
+    GOALS_BASE_URL: BASE_URL + "/goals"
+}

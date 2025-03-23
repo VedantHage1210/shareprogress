@@ -6,7 +6,6 @@ const User = require('../models/User')
 exports.isAuth = async (req, res, next) => {
     try {
         // fetching token from cookies
-        console.log('Request header: ', req.header("Authorization"));
         const token = req.cookies.token || req.body.token || req.header("Authorization").replace("Bearer ", "");
         
         // in case there is no token
@@ -20,7 +19,6 @@ exports.isAuth = async (req, res, next) => {
         // decoding token
         try {
             const decode = jwt.verify(token, process.env.JWT_SECRET);
-            console.log('Decoded Token: ', decode);
             req.user = await User.findById(decode.id).select('-password');
             if(!req.user) {
                 return res.status(401).json({

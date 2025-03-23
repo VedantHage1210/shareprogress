@@ -1,33 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FiTarget, FiPlus, FiX, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { useDispatch, useSelector } from 'react-redux';
+import { addGoal, deleteGoal, setGoals, updateGoal } from '../../../redux/Slices/goalSlice';
+import { toast } from 'react-toastify';
+import { createGoalApi, deleteGoalApi, fetchAllGoals, updateGoalApi, updateGoalProgressApi } from '../../../services/operations/goalApi';
 
 const Goals = () => {
-  const [goals, setGoals] = useState([
-    {
-      id: 1,
-      title: 'Complete website redesign',
-      description: 'Redesign and launch the new company website',
-      progress: 75,
-      dueDate: '2024-03-15',
-      category: 'Work'
-    },
-    {
-      id: 2,
-      title: 'Learn React Native',
-      description: 'Complete React Native course and build a mobile app',
-      progress: 45,
-      dueDate: '2024-04-01',
-      category: 'Learning'
-    },
-    {
-      id: 3,
-      title: 'Write 10 blog posts',
-      description: 'Create content for the company blog',
-      progress: 30,
-      dueDate: '2024-03-30',
-      category: 'Content'
-    }
-  ]);
+  const dispatch = useDispatch();
+  const { token } = useSelector((state) => state.auth);
+  const { goals } = useSelector(state => state.goal);
 
   const [showAddGoal, setShowAddGoal] = useState(false);
   const [editingGoal, setEditingGoal] = useState(null);
@@ -40,50 +21,61 @@ const Goals = () => {
 
   const categories = ['Work', 'Learning', 'Personal', 'Health', 'Content'];
 
-  const addGoal = (e) => {
+  useEffect(() => {
+    const fetchGoals = async () => {
+      const allGoals = await fetchAllGoals(token);
+      dispatch(setGoals(allGoals));
+    };
+    fetchGoals();
+  }, [dispatch, token]);
+
+  const resetForm = () => {
+    setNewGoal({ title: '', description: '', dueDate: '', category: 'Work' });
+    setShowAddGoal(false);
+  };
+
+  const addGoalToGoalList = async (e) => {
     e.preventDefault();
     if (newGoal.title && newGoal.dueDate) {
       if (editingGoal) {
-        setGoals(goals.map(goal => 
-          goal.id === editingGoal.id 
-            ? { ...goal, ...newGoal }
-            : goal
-        ));
+        const updatedGoal = await updateGoalApi(token, editingGoal._id, newGoal);
+        dispatch(updateGoal(updatedGoal));
         setEditingGoal(null);
       } else {
-        setGoals([
-          ...goals,
-          {
-            id: Date.now(),
-            ...newGoal,
-            progress: 0
-          }
-        ]);
+        const createGoal = await createGoalApi(token, newGoal);
+        dispatch(addGoal(createGoal));
       }
-      setNewGoal({ title: '', description: '', dueDate: '', category: 'Work' });
-      setShowAddGoal(false);
+      resetForm();
     }
   };
 
-  const deleteGoal = (goalId) => {
-    setGoals(goals.filter(goal => goal.id !== goalId));
+  const deleteGoalFromGoalList = async (goalId) => {
+    const success = await deleteGoalApi(token, goalId);
+    if (!success) return;
+    dispatch(deleteGoal(goalId));
   };
 
   const editGoal = (goal) => {
     setEditingGoal(goal);
+    console.log(typeof (goal.dueDate));
     setNewGoal({
       title: goal.title,
       description: goal.description,
-      dueDate: goal.dueDate,
+      dueDate: new Date(goal.dueDate).toISOString().split('T')[0],
       category: goal.category
     });
     setShowAddGoal(true);
   };
 
-  const updateProgress = (goalId, newProgress) => {
-    setGoals(goals.map(goal =>
-      goal.id === goalId ? { ...goal, progress: newProgress } : goal
-    ));
+  const updateProgress = async (goalId, newProgress) => {
+    // setGoals(goals.map(goal =>
+    //   goal._id === goalId ? { ...goal, progress: newProgress } : goal
+    // ));
+    const body = {
+      progress: newProgress,
+    }
+    const updatedGoal = await updateGoalProgressApi(token, goalId, body);
+    dispatch(updateGoal(updatedGoal));
   };
 
   return (
@@ -97,7 +89,7 @@ const Goals = () => {
               Track and manage your personal and professional goals
             </p>
           </div>
-          <button 
+          <button
             className="btn-primary flex items-center"
             onClick={() => {
               setEditingGoal(null);
@@ -118,7 +110,7 @@ const Goals = () => {
             <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">
               {editingGoal ? 'Edit Goal' : 'New Goal'}
             </h3>
-            <button 
+            <button
               onClick={() => {
                 setShowAddGoal(false);
                 setEditingGoal(null);
@@ -128,7 +120,7 @@ const Goals = () => {
               <FiX className="h-5 w-5" />
             </button>
           </div>
-          <form onSubmit={addGoal} className="space-y-6">
+          <form onSubmit={addGoalToGoalList} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-2">
                 Title
@@ -192,8 +184,8 @@ const Goals = () => {
       {/* Goals List */}
       <div className="space-y-6">
         {goals.map(goal => (
-          <div 
-            key={goal.id}
+          <div
+            key={goal._id}
             className="bg-white dark:bg-secondary-800 rounded-xl p-6 shadow-sm"
           >
             <div className="flex items-start justify-between mb-4">
@@ -218,7 +210,7 @@ const Goals = () => {
                   <FiEdit2 className="h-5 w-5" />
                 </button>
                 <button
-                  onClick={() => deleteGoal(goal.id)}
+                  onClick={() => deleteGoalFromGoalList(goal._id)}
                   className="p-2 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
                 >
                   <FiTrash2 className="h-5 w-5" />
@@ -238,7 +230,7 @@ const Goals = () => {
                 <input
                   type="range"
                   value={goal.progress}
-                  onChange={(e) => updateProgress(goal.id, parseInt(e.target.value))}
+                  onChange={(e) => updateProgress(goal._id, parseInt(e.target.value))}
                   className="w-full h-2 bg-gray-200 dark:bg-secondary-700 rounded-full appearance-none cursor-pointer"
                   min="0"
                   max="100"

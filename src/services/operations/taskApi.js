@@ -18,7 +18,7 @@ export const fetchAllTasks = async (token) => {
         console.log('Error Fetching Tasks: ', error);
         toast.error("Could Not Fetch Tasks");
     }
-}
+};
 
 // create a task 
 export const createTaskApi = async (token, data) => {
