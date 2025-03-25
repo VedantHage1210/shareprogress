@@ -16,3 +16,10 @@ export const taskEndpoints = {
 export const goalEndpoints = {
     GOALS_BASE_URL: BASE_URL + "/goals"
 }
+
+export const FOCUS_SESSION_ENDPOINTS = {
+    CREATE_SESSION: BASE_URL + "/focus",
+    GET_SESSIONS: BASE_URL + "/focus",
+    DELETE_SESSION: BASE_URL + "/focus", // pass id dynamically
+  };
+  

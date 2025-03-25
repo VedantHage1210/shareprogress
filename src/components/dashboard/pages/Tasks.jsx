@@ -9,7 +9,6 @@ const Tasks = () => {
   const dispatch = useDispatch();
   const { token } = useSelector(state => state.auth);
   const { tasks } = useSelector(state => state.task);
-  console.log('Tasks: ', tasks);
 
   const [showAddTask, setShowAddTask] = useState(false);
   const [newTask, setNewTask] = useState({ title: '', priority: 'medium' });

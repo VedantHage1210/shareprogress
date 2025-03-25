@@ -38,7 +38,7 @@ cloudinaryConnect();
 app.use('/api/auth', authRoutes);
 app.use('/api/tasks', require('./routes/tasksRoutes'));
 app.use('/api/goals', require('./routes/goalRoutes'));
-// app.use('/api/focus', require('./routes/focusRoutes'));
+app.use('/api/focus', require('./routes/focusRoutes'));
 // app.use('/api/analytics', require('./routes/analyticsRoutes'));
 // app.use('/api/calendar', require('./routes/calendarRoutes'));
 // app.use('/api/overview', require('./routes/overviewRoutes'));

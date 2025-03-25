@@ -1,16 +1,25 @@
-const mongoose = require('module');
+const mongoose = require('mongoose');
 
 const focusSessionSchema = new mongoose.Schema({
-    user: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
-        required: true,
-    },
-    duration: Number,
-    createdAt: {
-        type: Date,
-        default: Date.now,
-    }
-});
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
+  },
+  duration: {
+    type: Number,
+    required: true
+  },
+  startTime: {
+    type: Date,
+    default: Date.now
+  },
+  endTime: {
+    type: Date
+  },
+  completedAt: {
+    type: Date,
+  }
+}, { timestamps: true });
 
 module.exports = mongoose.model('FocusSession', focusSessionSchema);

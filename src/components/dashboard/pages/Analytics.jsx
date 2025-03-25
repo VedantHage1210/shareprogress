@@ -82,15 +82,14 @@ const Analytics = () => {
 
         <div className="flex items-end space-x-8 h-64">
           {weeklyData.map((data, index) => (
-            <div key={index} className="flex-1 flex flex-col items-center group">
-              <div className="relative w-full">
+            <div key={index} className="flex-1 h-full flex flex-col items-center group">
+              <div className="relative w-full h-full">
                 <div 
-                  className="absolute bottom-0 w-full bg-primary-200 dark:bg-primary-900/30 rounded-t-lg"
+                  className="absolute w-full bg-primary-200 dark:bg-primary-900/30 rounded-t-lg bottom-0"
                   style={{ height: `${(data.hours / maxHours) * 100}%` }}
                 >
                   <div 
-                    className="absolute bottom-0 w-full bg-primary-500 rounded-t-lg transition-all duration-300 hover:bg-primary-600"
-                    style={{ height: `${(data.hours / maxHours) * 100}%` }}
+                    className="absolute w-full bg-primary-500 rounded-t-lg transition-all duration-300 hover:bg-primary-600 h-full"
                   >
                     <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-primary-700 text-white px-2 py-1 rounded text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                       {data.hours}h

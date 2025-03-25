@@ -51,10 +51,10 @@ export function signUp(
         dispatch(setLoading(true));
         try{
             const response = await apiConnector("POST", SIGNUP_API, {
-                accountType: "Student",
+                accountType: "User",
                 firstName,
                 lastName,
-                email,
+                email, 
                 password,
                 confirmPassword,
                 otp,
@@ -63,7 +63,7 @@ export function signUp(
             console.log('SIGNUP API RESPONSE........', response);
 
             if(!response.data.success) {
-                toast.error(response.data.message);
+                return toast.error(response.data.message);
             }
 
             toast.success('Signup Successful');

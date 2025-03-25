@@ -101,7 +101,6 @@ exports.signup = async (req, res) => {
                 message: 'User Already Registered!'
             })
         }
-
         // find most recent otp to compare with user provided otp 
         const recentOtp = await OTP.findOne({ email }).sort({ createdAt: -1 }).limit(1);
         console.log('Recent OTP: ', recentOtp);
@@ -120,10 +119,10 @@ exports.signup = async (req, res) => {
         }
 
         // It means Otp verified
-
+        console.log('I am here');
         // Hash Password
         const hashedPassword = await bcrypt.hash(password, 10);
-
+        console.log('I am here 2');
         // create entry in DB
         const profile = await Profile.create({
             gender: null,
@@ -131,24 +130,26 @@ exports.signup = async (req, res) => {
             aboutDetails: null,
             contactNumber: null
         });
+        console.log('I am here 2.5');
+        console.log(firstName, lastName, email, hashedPassword, accountType);
         const user = await User.create({
-            firstName,
+            firstName, 
             lastName,
-            email,
+            email, 
             password: hashedPassword,
             accountType,
             additionalDetails: profile._id,
             courses: [],
             image: `https://api.dicebear.com/5.x/initials/svg?seed=${firstName} ${lastName}`,
-            courseProgress: [],
         })
-
+        console.log('I am here 3');
         return res.status(200).json({
             success: true,
             message: 'User is registered Successfully!',
             user,
         })
     } catch (err) {
+        console.log('Error in signup controller: ', err);
         res.status(500).json({
             success: false,
             message: 'Internal Server Error While Signing Up'

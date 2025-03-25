@@ -68,9 +68,6 @@ const Goals = () => {
   };
 
   const updateProgress = async (goalId, newProgress) => {
-    // setGoals(goals.map(goal =>
-    //   goal._id === goalId ? { ...goal, progress: newProgress } : goal
-    // ));
     const body = {
       progress: newProgress,
     }
