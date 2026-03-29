@@ -1,7 +1,7 @@
 import { authEndpoints } from "../apis";
 import { apiConnector } from "../apiConnector";
 import { toast } from "react-toastify";
-import { setLoading, setToken } from "../../redux/Slices/authSlice";
+import { setLoading, setToken, setUserName } from "../../redux/Slices/authSlice";
 
 const {
     SENDOTP_API,
@@ -48,7 +48,7 @@ export function signUp(
 ) {
     return async (dispatch) => {
         const toastId = toast.loading("Loading...");
-        dispatch(setLoading(true));
+        dispatch(setLoading(true)); 
         try{
             const response = await apiConnector("POST", SIGNUP_API, {
                 accountType: "User",
@@ -98,9 +98,11 @@ export function login(
                 toast.error(response.data.message);
                 return;
             }
-
+            console.log('Login Api Response: ', response.data.user.firstName);
             dispatch(setToken(response.data.token));
-            localStorage.setItem("token", JSON.stringify(response.data.token));
+            dispatch(setUserName(response.data.user.firstName));
+            localStorage.setItem("token", response.data.token);
+            localStorage.setItem("userName", JSON.stringify(response.data.user.firstName));
             toast.success('Login Successfully!');
 
             navigate('/dashboard');
@@ -113,3 +115,14 @@ export function login(
         }
     }
 }
+
+export function logout(navigate) {
+    return (dispatch) => {
+      dispatch(setToken(null))
+      dispatch(setUserName(null))
+      localStorage.removeItem("token")
+      localStorage.removeItem("userName")
+      toast.success("Logged Out")
+      navigate("/")
+    }
+  }

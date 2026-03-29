@@ -4,6 +4,7 @@ import { setSessions, addSession } from '../../../redux/Slices/focusSessionSlice
 import { createFocusSessionApi, getFocusSessionsApi } from '../../../services/operations/focusSessionApi';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import Confetti from '../../Confetti';
 
 const FocusTimer = () => {
   const dispatch = useDispatch();
@@ -11,10 +12,11 @@ const FocusTimer = () => {
   const { token } = useSelector(state => state.auth);
 
   // Focus timer states
-  const [time, setTime] = useState(25 * 60);
+  const [time, setTime] = useState(1 * 60);
   const [isActive, setIsActive] = useState(false);
-  const [selectedDuration, setSelectedDuration] = useState(25);
+  const [selectedDuration, setSelectedDuration] = useState(1);
   const [startTime, setStartTime] = useState(null);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   // Break timer states
   const [showBreakOptions, setShowBreakOptions] = useState(false);
@@ -50,10 +52,14 @@ const FocusTimer = () => {
         startTime: startTime.toISOString(),
         endTime: now.toISOString(),
         completedAt: now.toLocaleString(),
+        createdAt: startTime.toISOString(),
       };
 
       // Save session to backend
       const session = await createFocusSessionApi(sessionData, token);
+      console.log('I am inside session complete')
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3000);
       if (!session) return toast.error('FAILED TO LOAD SESSIONS');
       console.log('Handle session: ', session);
       dispatch(addSession(session));
@@ -104,7 +110,7 @@ const FocusTimer = () => {
 
   const storeFocusTimeSession = async () => {
     const now = new Date();
-    if (isActive && startTime) {
+    if (isActive && startTime && !isBreak) {
       const sessionData = {
         duration: ((selectedDuration * 60 - time) / 60).toFixed(2),
         startTime: startTime.toISOString(),
@@ -160,6 +166,7 @@ const FocusTimer = () => {
   // ------------------ RENDER ------------------
   return (
     <div className="space-y-8">
+      <Confetti isActive={showConfetti} />
       {/* Timer Card */}
       <div className="bg-white dark:bg-secondary-800 rounded-xl p-8 shadow-sm">
         <div className="flex flex-col items-center">
@@ -170,9 +177,8 @@ const FocusTimer = () => {
           <div className="flex space-x-4 mb-12">
             <button
               onClick={isActive ? handlePause : handleStart}
-              className={`btn-primary flex items-center justify-center w-16 h-16 rounded-full ${
-                isActive ? 'bg-red-600 hover:bg-red-700' : ''
-              }`}
+              className={`btn-primary flex items-center justify-center w-16 h-16 rounded-full ${isActive ? 'bg-red-600 hover:bg-red-700' : ''
+                }`}
             >
               {isActive ? <FiPause className="h-8 w-8" /> : <FiPlay className="h-8 w-8" />}
             </button>
@@ -189,11 +195,10 @@ const FocusTimer = () => {
               <button
                 key={duration}
                 onClick={() => setDuration(duration)}
-                className={`px-6 py-3 rounded-lg text-base font-medium transition-colors ${
-                  selectedDuration === duration
+                className={`px-6 py-3 rounded-lg text-base font-medium transition-colors ${selectedDuration === duration
                     ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400'
                     : 'text-secondary-600 dark:text-secondary-400 hover:bg-gray-100 dark:hover:bg-secondary-700'
-                }`}
+                  }`}
               >
                 {duration} min
               </button>

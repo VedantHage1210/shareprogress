@@ -98,11 +98,12 @@ exports.getTaskById = async (req, res) => {
 // @desc update a task by Id
 exports.updateTask = async (req, res) => {
     try {
-        const { title, priority, completed } = req.body;
+        const { title, priority, completed, completedAt } = req.body;
         const updateData = {};
         if (title !== undefined) updateData.title = title;
         if (priority !== undefined) updateData.priority = priority;
         if (completed !== undefined) updateData.completed = completed;
+        if (completedAt !== undefined) updateData.completedAt = completedAt;
 
         const task = await Task.findOneAndUpdate(
             { _id: req.params.id, user: req.user._id },

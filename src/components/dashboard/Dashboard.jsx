@@ -13,18 +13,14 @@ const Dashboard = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const navigation = [
-    { id: 'overview', name: 'Overview', icon: FiHome },
     { id: 'focus', name: 'Focus Timer', icon: FiClock },
     { id: 'tasks', name: 'Tasks', icon: FiCheckSquare },
     { id: 'goals', name: 'Goals', icon: FiTarget },
     { id: 'analytics', name: 'Analytics', icon: FiBarChart2 },
-    { id: 'calendar', name: 'Calendar', icon: FiCalendar },
   ];
 
   const renderPage = () => {
     switch (currentPage) {
-      case 'overview':
-        return <Overview />;
       case 'focus':
         return <FocusTimer />;
       case 'tasks':
@@ -33,10 +29,8 @@ const Dashboard = () => {
         return <Goals />;
       case 'analytics':
         return <Analytics />;
-      case 'calendar':
-        return <Calendar />;
       default:
-        return <Overview />;
+        return <Tasks />;
     }
   };
 

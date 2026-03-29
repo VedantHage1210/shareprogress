@@ -28,9 +28,12 @@ const Tasks = () => {
   const toggleTask = async (taskId) => {
     const task = tasks.find(task => task._id === taskId);
     if(!task) return toast.error('Task Not Found!');
+
+    const isCompleted = !task.completed;
     const data = {
-      completed: !task.completed,
-    }
+      completed: isCompleted,
+      completedAt: isCompleted ? new Date().toISOString() : null,
+    };
     const updatedTask = await updateTaskApi(token, taskId, data);
     if(!updatedTask) {
       return toast.error("Can't Update Task!");

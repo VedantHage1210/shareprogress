@@ -19,7 +19,10 @@ const focusSessionSchema = new mongoose.Schema({
   },
   completedAt: {
     type: Date,
+  },
+  createdAt: {
+    type: Date,
   }
-}, { timestamps: true });
+}, { timestamps: false });
 
 module.exports = mongoose.model('FocusSession', focusSessionSchema);

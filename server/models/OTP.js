@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
-const sendMail = require('../../utils/mailSender');
-const emailTemplate = require("../../mail/templates/emailVerificationTemplate");
+const sendMail = require('../utils/mailSender');
+const emailTemplate = require("../mail/templates/emailVerificationTemplate");
 
 const OTPSchema = new mongoose.Schema({
     email: {
@@ -21,7 +21,7 @@ const OTPSchema = new mongoose.Schema({
 
 const sendVeificationEmail = async (email, otp) => {
     try{
-        const mailResponse = await sendMail(email, 'Verfication Email From Team Ignition', emailTemplate(otp));
+        const mailResponse = await sendMail(email, 'Verfication Email From Team ShareProgress', emailTemplate(otp));
         console.log('Email Sent Successfully');
     }catch(err) {
         console.log('Error occured while sending otp via mails: ', err);

@@ -13,7 +13,7 @@ const taskSchema = new mongoose.Schema({
     priority: {
         type: String,
         enum: ['low', 'medium', 'high'], 
-        defaut: 'medium' 
+        default: 'medium' 
     },
     completed: {
         type: Boolean,
@@ -22,6 +22,10 @@ const taskSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now
+    },
+    completedAt: {
+        type: Date,
+        default: null,
     }
 });
 

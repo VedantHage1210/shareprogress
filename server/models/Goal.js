@@ -28,7 +28,7 @@ const goalSchema = new mongoose.Schema({
     },
     createdAt: {
         type: Date,
-        default: Date.now
+        default: Date.now 
     },
     progress: {
         type: Number,

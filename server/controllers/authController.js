@@ -1,7 +1,7 @@
 // This Handler is basically to handle 4 things 1)send otp 2)signin 3)login 4)update password
 const User = require('../models/User');
-const OTP = require('../models/studynotion/OTP');
-const Profile = require('../models/studynotion/Profile');
+const OTP = require('../models/OTP');
+const Profile = require('../models/Profile'); 
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
@@ -62,7 +62,7 @@ exports.sendOTP = async (req, res) => {
 // signup
 
 exports.signup = async (req, res) => {
-    try {
+    try {;
         // data fetch from body
         const {
             firstName,
@@ -149,7 +149,7 @@ exports.signup = async (req, res) => {
             user,
         })
     } catch (err) {
-        console.log('Error in signup controller: ', err);
+        console.log('Error in signup controller: ', err.message);
         res.status(500).json({
             success: false,
             message: 'Internal Server Error While Signing Up'
@@ -282,5 +282,12 @@ exports.changePassword = async (req, res) => {
     res.status(200).json({
         success: true,
         message: 'Password Updated Successfully!',
+    })
+}
+ 
+exports.validateToken = async (req, res) => {
+    return res.status(200).json({
+        success: true,
+        user: req.user,
     })
 }

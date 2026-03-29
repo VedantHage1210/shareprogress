@@ -3,13 +3,14 @@ const FocusSession = require("../models/FocusSession");
 // Create a focus session
 exports.createFocusSession = async (req, res) => {
   try {
-    const { duration, completedAt, startTime, endTime } = req.body;
+    const { duration, completedAt, startTime, endTime, createdAt } = req.body;
     const session = await FocusSession.create({
       user: req.user._id,
       duration,
       startTime,
       endTime,
       completedAt,
+      createdAt,
     });
     res.status(201).json({ success: true, session });
   } catch (error) {
